@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+
+{% block title %}Chat Logs - Admin - MultiBot{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4"><i class="fas fa-comments me-2"></i>Chat Logs</h1>
+    
+    {% if single_session %}
+        <!-- Single Chat Session View -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-comment-dots me-2"></i>
+                        {{ chat_session.title }}
+                    </h5>
+                    <span class="badge bg-primary">{{ chat_session.language }}</span>
+                </div>
+                <div class="text-muted small">
+                    <span><i class="fas fa-user me-1"></i>{{ chat_session.user.username }}</span>
+                    <span class="ms-3"><i class="fas fa-clock me-1"></i>Created: {{ chat_session.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                    <span class="ms-3"><i class="fas fa-sync me-1"></i>Last Updated: {{ chat_session.last_updated.strftime('%Y-%m-%d %H:%M') }}</span>
+                </div>
+            </div>
+            <div class="card-body chat-log p-4">
+                {% for message in messages %}
+                    <div class="chat-message {% if message.is_from_user %}user-message{% else %}bot-message{% endif %} mb-3">
+                        <div class="d-flex">
+                            <div class="chat-avatar me-2">
+                                <i class="fas fa-{% if message.is_from_user %}user{% else %}robot{% endif %} fa-2x"></i>
+                            </div>
+                            <div class="chat-content">
+                                <div class="chat-header d-flex justify-content-between">
+                                    <span class="fw-bold">
+                                        {% if message.is_from_user %}
+                                            {{ chat_session.user.username }}
+                                        {% else %}
+                                            MultiBot
+                                        {% endif %}
+                                    </span>
+                                    <span class="text-muted small">{{ message.timestamp.strftime('%H:%M') }}</span>
+                                </div>
+                                <div class="chat-bubble p-3 rounded">
+                                    {{ message.content }}
+                                    {% if message.original_content %}
+                                        <div class="original-content mt-2 small text-muted">
+                                            <i class="fas fa-language me-1"></i> Original: {{ message.original_content }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted p-5">
+                        <i class="fas fa-comment-slash fa-3x mb-3"></i>
+                        <p>No messages in this chat session</p>
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="card-footer">
+                <div class="d-flex justify-content-between">
+                    <a href="{{ url_for('admin.chat_logs') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i> Back to Chat Logs
+                    </a>
+                    <form action="{{ url_for('admin.delete_chat_session', session_id=chat_session.id) }}" method="POST"
+                          onsubmit="return confirm('Are you sure you want to delete this chat session? This action cannot be undone.');">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash me-1"></i> Delete Chat Session
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <!-- Chat Sessions List -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-list me-1"></i> All Chat Sessions
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>User</th>
+                                <th>Language</th>
+                                <th>Messages</th>
+                                <th>Created</th>
+                                <th>Last Updated</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for chat in chat_sessions %}
+                            <tr>
+                                <td>{{ chat.title }}</td>
+                                <td>{{ chat.user.username }}</td>
+                                <td><span class="badge bg-primary">{{ chat.language }}</span></td>
+                                <td>{{ chat.messages|length }}</td>
+                                <td>{{ chat.created_at.strftime('%Y-%m-%d') }}</td>
+                                <td>{{ chat.last_updated.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td>
+                                    <a href="{{ url_for('admin.view_chat_session', session_id=chat.id) }}" class="btn btn-sm btn-info" title="View Chat">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <form action="{{ url_for('admin.delete_chat_session', session_id=chat.id) }}" method="POST"
+                                          class="d-inline"
+                                          onsubmit="return confirm('Are you sure you want to delete this chat session?');">
+                                        <button type="submit" class="btn btn-sm btn-danger" title="Delete Chat">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center">No chat sessions found</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .chat-log {
+        max-height: 600px;
+        overflow-y: auto;
+    }
+    
+    .user-message .chat-bubble {
+        background-color: var(--bs-primary-rgb, #0d6efd);
+        color: white;
+    }
+    
+    .bot-message .chat-bubble {
+        background-color: var(--bs-secondary-rgb, #6c757d);
+        color: white;
+    }
+    
+    .chat-avatar {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .chat-content {
+        flex: 1;
+    }
+</style>
+{% endblock %}

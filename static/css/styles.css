@@ -1,0 +1,353 @@
+/* General Styles */
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+.footer {
+    margin-top: auto;
+    border: 2px solid transparent;
+    border-image: linear-gradient(45deg, #ff00ff, #00ffff, #ff00ff);
+    border-image-slice: 1;
+    box-shadow: 0 0 10px #ff00ff, 0 0 20px #00ffff;
+    border-radius: 5px;
+    padding: 1rem;
+    text-align: center;
+}
+
+.footer:hover {
+    box-shadow: 0 0 15px #ff00ff, 0 0 30px #00ffff;
+}
+
+/* Chat Interface Styles */
+.chat-card {
+    height: calc(100vh - 170px);
+    display: flex;
+    flex-direction: column;
+}
+
+.chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.5rem;
+}
+
+.user-message .chat-bubble {
+    background-color: var(--bs-primary);
+    color: white;
+    border-radius: 1rem 1rem 0 1rem;
+}
+
+.bot-message .chat-bubble {
+    background-color: var(--bs-secondary);
+    color: white;
+    border-radius: 1rem 1rem 1rem 0;
+}
+
+.chat-avatar {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.chat-content {
+    flex: 1;
+}
+
+.sidebar {
+    height: calc(100vh - 170px);
+    overflow: hidden;
+}
+
+.chat-sessions-list {
+    height: calc(100vh - 270px);
+    overflow-y: auto;
+}
+
+/* Voice Chat Styles */
+.voice-controls {
+    box-shadow: none; /* Remove any shadow from the container */
+    border: none; /* Remove any border from the container */
+    background: none; /* Ensure no background is applied */
+}
+
+.voice-btn {
+    width: 80px;
+    height: 80px;
+    border: none; /* Remove border */
+    box-shadow: none; /* Remove any box shadow */
+    border-radius: 50%; /* Ensure the button remains circular */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+}
+
+.voice-btn.listening {
+    background-color: var(--bs-danger);
+    transform: scale(1.1);
+    animation: pulse 1.5s infinite;
+}
+
+.volume-indicator {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    height: 30px;
+    margin-bottom: 5px;
+}
+
+.volume-bar {
+    width: 4px;
+    height: 5px;
+    margin: 0 2px;
+    background-color: var(--bs-primary);
+    transition: height 0.1s ease;
+}
+
+/* Translator Styles */
+.history-item {
+    border-left: 3px solid var(--bs-primary);
+    margin-bottom: 1rem;
+    padding: 0.5rem 1rem;
+    background-color: rgba(var(--bs-dark-rgb), 0.05);
+    border-radius: 0.25rem;
+}
+
+.source-text, .translated-text {
+    white-space: pre-wrap;
+}
+
+/* Animation Keyframes */
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.7); }
+    70% { box-shadow: 0 0 10px 10px rgba(255, 0, 0, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 0, 0, 0); }
+}
+
+/* Profile Page Styles */
+.avatar-circle {
+    width: 100px;
+    height: 100px;
+    background-color: var(--bs-primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    color: white;
+}
+
+.stat-circle {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+}
+
+.stat-number {
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+/* Profile Picture Styles */
+.profile-picture {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid var(--bs-primary);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s;
+}
+
+.profile-picture:hover {
+    transform: scale(1.1);
+}
+
+/* Profile Avatar Styles */
+.profile-avatar {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background-color: var(--bs-light);
+    background-size: cover;
+    background-position: center;
+    margin: 0 auto;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Chat History Styles */
+.chat-preview {
+    max-height: 250px;
+    overflow-y: hidden;
+}
+
+.chat-message-preview.user-message {
+    background-color: rgba(var(--bs-primary-rgb), 0.1);
+    border-left: 3px solid var(--bs-primary);
+}
+
+.chat-message-preview.bot-message {
+    background-color: rgba(var(--bs-secondary-rgb), 0.1);
+    border-left: 3px solid var(--bs-secondary);
+}
+
+/* Admin Dashboard Styles */
+.admin-stat-card {
+    transition: transform 0.3s;
+}
+
+.admin-stat-card:hover {
+    transform: translateY(-5px);
+}
+
+/* Responsive Adjustments */
+@media (max-width: 767.98px) {
+    .chat-card {
+        height: calc(100vh - 140px);
+    }
+    
+    .sidebar {
+        height: auto;
+        margin-bottom: 1rem;
+    }
+    
+    .chat-sessions-list {
+        max-height: 300px;
+    }
+}
+
+/* Loading Spinner */
+.loading-spinner {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    border: 0.2em solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spinner-rotation 0.75s linear infinite;
+}
+
+@keyframes spinner-rotation {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Dark Mode Styles */
+body.dark-mode {
+    background-color: #121212;
+    color: #ffffff;
+    background-image: url('../images/dark-pattern.png'); /* Background pattern for dark mode */
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+/* Background Pattern Style */
+body.bg-pattern {
+    background-image: url('../images/bg-pattern.png'); /* Ensure this file exists in the correct path */
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    color: #ffffff;
+}
+
+/* Transparent Background Style */
+body.transparent {
+    background-color: #ffffff;
+    color: #000000;
+    background-image: none;
+}
+
+
+/* Neon Border Effect for Cards */
+body.bg-pattern .card {
+    border: 2px solid transparent;
+    border-image: linear-gradient(45deg, #ff00ff, #00ffff, #ff00ff);
+    border-image-slice: 1;
+    box-shadow: 0 0 10px #ff00ff, 0 0 20px #00ffff;
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+}
+
+body.bg-pattern .card:hover {
+    box-shadow: 0 0 15px #ff00ff, 0 0 30px #00ffff;
+}
+
+/* Neon Border Effect for Buttons */
+body.bg-pattern .btn {
+    border: 2px solid transparent;
+    border-image: linear-gradient(45deg, #ff00ff, #00ffff, #ff00ff);
+    border-image-slice: 1;
+    box-shadow: 0 0 5px #ff00ff, 0 0 10px #00ffff;
+    border-radius: 5px;
+}
+
+body.bg-pattern .btn:hover {
+    box-shadow: 0 0 10px #ff00ff, 0 0 20px #00ffff;
+}
+
+/* Neon Border Effect for Tables */
+body.bg-pattern .table {
+    border: 2px solid transparent;
+    border-image: linear-gradient(45deg, #ff00ff, #00ffff, #ff00ff);
+    border-image-slice: 1;
+    box-shadow: 0 0 10px #ff00ff, 0 0 20px #00ffff;
+    border-radius: 5px;
+}
+
+/* Neon Border Effect for Input Fields */
+body.bg-pattern .form-control {
+    border: 2px solid transparent;
+    border-image: linear-gradient(45deg, #ff00ff, #00ffff, #ff00ff);
+    border-image-slice: 1;
+    box-shadow: 0 0 5px #ff00ff, 0 0 10px #00ffff;
+    border-radius: 5px;
+}
+
+body.bg-pattern .form-control:focus {
+    box-shadow: 0 0 10px #ff00ff, 0 0 20px #00ffff;
+}
+
+/* Neon Border Effect for Dropdowns */
+body.bg-pattern .dropdown-menu {
+    border: 2px solid transparent;
+    border-image: linear-gradient(45deg, #ff00ff, #00ffff, #ff00ff);
+    border-image-slice: 1;
+    box-shadow: 0 0 10px #ff00ff, 0 0 20px #00ffff;
+    border-radius: 5px;
+}
+
+/* Neon Border Effect for Navigation Bar */
+.navbar {
+    border: 2px solid transparent;
+    border-image: linear-gradient(45deg, #ff00ff, #00ffff, #ff00ff);
+    border-image-slice: 1;
+    box-shadow: 0 0 10px #ff00ff, 0 0 20px #00ffff;
+    border-radius: 5px;
+}
+
+.navbar:hover {
+    box-shadow: 0 0 15px #ff00ff, 0 0 30px #00ffff;
+}
+
+/* Voice Chat Page Button Styles */
+body.voice-chat-page .btn {
+    border: 2px solid transparent;
+    /* border-image: linear-gradient(45deg, #ff00ff, #00ffff, #ff00ff); */
+    border-image-slice: 1;
+    box-shadow: 0 0 5px #ff00ff, 0 0 10px #00ffff;
+    border-radius: 5px;
+}

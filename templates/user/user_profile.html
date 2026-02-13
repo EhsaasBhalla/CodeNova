@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile - CodeNova{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4"><i class="fas fa-user-circle me-2"></i>User Profile</h1>
+    
+    <div class="row">
+        <div class="col-lg-8 col-md-10 mx-auto">
+            <div class="card neon-border">
+                <div class="card-header">
+                    <h5 class="mb-0">Profile Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 text-center mb-4 mb-md-0">
+                            <!-- Profile Avatar -->
+                            <div class="profile-avatar mb-3" 
+                                 style="background-image: url('{{ url_for('static', filename='images/profile gif.gif') }}'); 
+                                        background-size: cover; 
+                                        background-position: center; 
+                                        width: 150px; 
+                                        height: 150px; 
+                                        border-radius: 50%; 
+                                        margin: 0 auto;">
+                            </div>
+                            <h5>{{ user.username }}</h5>
+                            <p class="text-muted">
+                                {% if user.is_admin %}
+                                <span class="badge bg-danger">Admin</span>
+                                {% else %}
+                                <span class="badge bg-primary">User</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="profile-details">
+                                <div class="mb-3">
+                                    <h6 class="text-muted">Username</h6>
+                                    <p class="lead">{{ user.username }}</p>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <h6 class="text-muted">Email</h6>
+                                    <p class="lead">{{ user.email }}</p>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <h6 class="text-muted">Joined</h6>
+                                    <p class="lead">{{ user.created_at.strftime('%B %d, %Y') }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="d-flex justify-content-end">
+                        <a href="{{ url_for('user.settings') }}" class="btn btn-primary">
+                            <i class="fas fa-edit me-1"></i> Edit Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Usage Stats -->
+            <div class="card mt-4 neon-border">
+                <div class="card-header">
+                    <h5 class="mb-0">Usage Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 text-center mb-3">
+                            <div class="stat-circle bg-primary text-white mb-2">
+                                <span class="stat-number">{{ user.chat_sessions|length }}</span>
+                            </div>
+                            <h6>Chat Sessions</h6>
+                        </div>
+                        
+                        <div class="col-md-4 text-center mb-3">
+                            {% set total_messages = namespace(count=0) %}
+                            {% for session in user.chat_sessions %}
+                                {% set total_messages.count = total_messages.count + session.messages|length %}
+                            {% endfor %}
+                            
+                            <div class="stat-circle bg-success text-white mb-2">
+                                <span class="stat-number">{{ total_messages.count }}</span>
+                            </div>
+                            <h6>Total Messages</h6>
+                        </div>
+                        
+                        <div class="col-md-4 text-center mb-3">
+                            {% set active_days = (now() - user.created_at).days %}
+                            <div class="stat-circle bg-info text-white mb-2">
+                                <span class="stat-number">{{ active_days|abs }}</span>
+                            </div>
+                            <h6>Days Active</h6>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .avatar-circle {
+        width: 100px;
+        height: 100px;
+        background-color: var(--bs-primary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        color: white;
+    }
+    
+    .stat-circle {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+    }
+    
+    .stat-number {
+        font-size: 1.5rem;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}

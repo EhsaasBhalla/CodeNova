@@ -1,0 +1,551 @@
+{% extends 'base.html' %}
+
+{% block title %}Voice Chat - CodeNova{% endblock %}
+{% block body_class %}voice-chat-page{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4"><i class="fas fa-microphone me-2"></i>Voice Chat</h1>
+    
+    <div class="row">
+        <div class="col-lg-8 col-md-10 mx-auto">
+            <div class="card chat-card neon-border rounded">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Voice Conversation</h5>
+                        <div class="dropdown">
+                            <button class="btn btn-outline-primary dropdown-toggle" type="button" id="languageDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-globe me-1"></i> {{ active_session.language }}
+                            </button>
+                            <ul class="dropdown-menu" aria-labelledby="languageDropdown">
+                                <li><h6 class="dropdown-header">Select Language</h6></li>
+                                <li><a class="dropdown-item {% if active_session.language == 'en' %}active{% endif %}" href="#" data-lang="en">English</a></li>
+                                <li><a class="dropdown-item {% if active_session.language == 'es' %}active{% endif %}" href="#" data-lang="es">Spanish</a></li>
+                                <li><a class="dropdown-item {% if active_session.language == 'fr' %}active{% endif %}" href="#" data-lang="fr">French</a></li>
+                                <li><a class="dropdown-item {% if active_session.language == 'de' %}active{% endif %}" href="#" data-lang="de">German</a></li>
+                                <li><a class="dropdown-item {% if active_session.language == 'it' %}active{% endif %}" href="#" data-lang="it">Italian</a></li>
+                                <li><a class="dropdown-item {% if active_session.language == 'pt' %}active{% endif %}" href="#" data-lang="pt">Portuguese</a></li>
+                                <li><a class="dropdown-item {% if active_session.language == 'ru' %}active{% endif %}" href="#" data-lang="ru">Russian</a></li>
+                                <li><a class="dropdown-item {% if active_session.language == 'zh' %}active{% endif %}" href="#" data-lang="zh">Chinese</a></li>
+                                <li><a class="dropdown-item {% if active_session.language == 'ja' %}active{% endif %}" href="#" data-lang="ja">Japanese</a></li>
+                                <li><a class="dropdown-item {% if active_session.language == 'ko' %}active{% endif %}" href="#" data-lang="ko">Korean</a></li>
+                                <li><a class="dropdown-item {% if active_session.language == 'ar' %}active{% endif %}" href="#" data-lang="ar">Arabic</a></li>
+                                <li><a class="dropdown-item {% if active_session.language == 'hi' %}active{% endif %}" href="#" data-lang="hi">Hindi</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-body chat-messages" id="chatMessages">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="chat-message {% if message.is_from_user %}user-message{% else %}bot-message{% endif %} mb-3">
+                                <div class="d-flex">
+                                    <div class="chat-avatar me-2">
+                                        <i class="fas fa-{% if message.is_from_user %}user{% else %}robot{% endif %} fa-2x"></i>
+                                    </div>
+                                    <div class="chat-content">
+                                        <div class="chat-header d-flex justify-content-between">
+                                            <span class="fw-bold">
+                                                {% if message.is_from_user %}
+                                                    You
+                                                {% else %}
+                                                    CodeNova
+                                                {% endif %}
+                                            </span>
+                                            <span class="text-muted small">{{ message.timestamp.strftime('%H:%M') }}</span>
+                                        </div>
+                                        <div class="chat-bubble p-3 rounded">
+                                            {{ message.content }}
+                                            {% if message.original_content %}
+                                                <div class="original-content mt-2 small text-muted">
+                                                    <i class="fas fa-language me-1"></i> Original: {{ message.original_content }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="welcome-message text-center p-4">
+                            <i class="fas fa-microphone fa-4x mb-3 text-primary"></i>
+                            <h3>Welcome to Voice Chat!</h3>
+                            <p class="lead mb-4">Speak to me in your language and I'll respond with voice.</p>
+                            <div class="row justify-content-center">
+                                <div class="col-md-8">
+                                    <div class="card">
+                                        <div class="card-header">Voice Chat Features:</div>
+                                        <ul class="list-group list-group-flush">
+                                            <li class="list-group-item">Automatic speech recognition</li>
+                                            <li class="list-group-item">Bot responses as audio</li>
+                                            <li class="list-group-item">Support for multiple languages</li>
+                                            <li class="list-group-item">Full conversation history</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="card-footer">
+                    <div class="voice-controls text-center">
+                        <p class="mb-2">Click the microphone to start and stop speaking</p>
+                        <button id="voiceButton" class="btn btn-lg btn-primary rounded-circle voice-btn">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                        <div class="speech-status mt-2 d-none">
+                            <div class="volume-indicator">
+                                <div class="volume-bar"></div>
+                                <div class="volume-bar"></div>
+                                <div class="volume-bar"></div>
+                                <div class="volume-bar"></div>
+                                <div class="volume-bar"></div>
+                            </div>
+                            <p class="text-muted small">Listening...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-3">
+                        <div class="form-check form-switch d-inline-block mx-2">
+                            <input class="form-check-input" type="checkbox" id="autoplaySwitch" checked>
+                            <label class="form-check-label" for="autoplaySwitch">Auto-play responses</label>
+                        </div>
+                        <div class="form-check form-switch d-inline-block mx-2">
+                            <input class="form-check-input" type="checkbox" id="continuousModeSwitch">
+                            <label class="form-check-label" for="continuousModeSwitch">Continuous mode</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="alert alert-info mt-4">
+                <i class="fas fa-info-circle me-2"></i>
+                <strong>Tip:</strong> If you're having trouble with the voice recognition, try speaking clearly and at a moderate pace. You can also type messages in the <a href="{{ url_for('chatbot.chat_interface') }}">regular chat interface</a>.
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden audio element for TTS playback -->
+<audio id="ttsAudio" style="display: none;"></audio>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .chat-card {
+        height: 70vh;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 1.5rem;
+    }
+    
+    .user-message .chat-bubble {
+        background-color: var(--bs-primary-rgb, #0d6efd);
+        color: white;
+    }
+    
+    .bot-message .chat-bubble {
+        background-color: var(--bs-secondary-rgb, #6c757d);
+        color: white;
+    }
+    
+    .chat-avatar {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .chat-content {
+        flex: 1;
+    }
+    
+    .voice-btn {
+        width: 80px;
+        height: 80px;
+        transition: all 0.3s;
+    }
+    
+    .voice-btn.listening {
+        background-color: var(--bs-danger);
+        transform: scale(1.1);
+        box-shadow: 0 0 15px rgba(var(--bs-danger-rgb), 0.5);
+        animation: pulse 1.5s infinite;
+    }
+    
+    .volume-indicator {
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+        height: 30px;
+        margin-bottom: 5px;
+    }
+    
+    .volume-bar {
+        width: 4px;
+        height: 5px;
+        margin: 0 2px;
+        background-color: var(--bs-primary);
+        transition: height 0.1s ease;
+    }
+    
+    @keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(var(--bs-danger-rgb), 0.7); }
+        70% { box-shadow: 0 0 0 15px rgba(var(--bs-danger-rgb), 0); }
+        100% { box-shadow: 0 0 0 0 rgba(var(--bs-danger-rgb), 0); }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Elements
+    const voiceButton = document.getElementById('voiceButton');
+    const chatMessages = document.getElementById('chatMessages');
+    const speechStatus = document.querySelector('.speech-status');
+    const volumeBars = document.querySelectorAll('.volume-bar');
+    const ttsAudio = document.getElementById('ttsAudio');
+    const autoplaySwitch = document.getElementById('autoplaySwitch');
+    const continuousModeSwitch = document.getElementById('continuousModeSwitch');
+    const languageDropdownItems = document.querySelectorAll('.dropdown-item[data-lang]');
+    
+    // Current language and session ID
+    let currentLanguage = '{{ active_session.language }}';
+    const sessionId = '{{ active_session.id }}';
+    
+    // Speech recognition
+    let recognition;
+    let isListening = false;
+    let audioContext;
+    let analyser;
+    let microphone;
+    
+    // Scroll to bottom of chat
+    function scrollToBottom() {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+    
+    // Initialize
+    scrollToBottom();
+    
+    // Check browser support for speech recognition
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        
+        recognition.onstart = function() {
+            isListening = true;
+            voiceButton.classList.add('listening');
+            speechStatus.classList.remove('d-none');
+            
+            // Start volume visualization if available
+            setupAudioVisualization();
+        };
+        
+        recognition.onresult = function(event) {
+            const transcript = event.results[0][0].transcript;
+            if (transcript.trim()) {
+                // Add user message to UI
+                addMessageToUI(transcript, true);
+                
+                // Send message to server
+                sendMessage(transcript);
+            }
+        };
+        
+        recognition.onend = function() {
+            isListening = false;
+            voiceButton.classList.remove('listening');
+            speechStatus.classList.add('d-none');
+            
+            // Clean up audio visualization
+            if (microphone) {
+                microphone.disconnect();
+                microphone = null;
+            }
+            
+            // Restart recognition if continuous mode is on
+            if (continuousModeSwitch.checked) {
+                setTimeout(() => {
+                    startListening();
+                }, 1000);
+            }
+        };
+        
+        recognition.onerror = function(event) {
+            console.error('Speech recognition error:', event.error);
+            isListening = false;
+            voiceButton.classList.remove('listening');
+            speechStatus.classList.add('d-none');
+            
+            if (event.error === 'no-speech') {
+                addSystemMessageToUI('No speech detected. Please try again.');
+            } else if (event.error === 'not-allowed') {
+                addSystemMessageToUI('Microphone access denied. Please enable microphone access in your browser settings.');
+            } else {
+                addSystemMessageToUI('Speech recognition error. Please try again.');
+            }
+        };
+        
+        // Voice button click event
+        voiceButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (isListening) {
+                stopListening();
+            } else {
+                startListening();
+            }
+        });
+
+        // Check continuous mode state
+        continuousModeSwitch.addEventListener('change', function() {
+            if (this.checked && !isListening) {
+                startListening();
+            }
+        });
+    } else {
+        // Browser doesn't support Speech Recognition
+        voiceButton.disabled = true;
+        voiceButton.title = 'Speech recognition not supported in this browser';
+        addSystemMessageToUI('Speech recognition is not supported in your browser. Please use Chrome or Edge for the best experience.');
+    }
+    
+    // Start listening
+    function startListening() {
+        if (!isListening && !ttsAudio.paused) {
+            // If audio is playing, pause it first
+            ttsAudio.pause();
+        }
+        
+        if (!isListening) {
+            try {
+                recognition.lang = currentLanguage;
+                recognition.start();
+            } catch (e) {
+                console.error('Recognition error:', e);
+            }
+        }
+    }
+    
+    // Stop listening
+    function stopListening() {
+        if (isListening) {
+            recognition.stop();
+        }
+    }
+    
+    // Setup audio visualization
+    function setupAudioVisualization() {
+        try {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                navigator.mediaDevices.getUserMedia({ audio: true })
+                    .then(function(stream) {
+                        microphone = audioContext.createMediaStreamSource(stream);
+                        analyser = audioContext.createAnalyser();
+                        analyser.fftSize = 32;
+                        
+                        microphone.connect(analyser);
+                        
+                        const bufferLength = analyser.frequencyBinCount;
+                        const dataArray = new Uint8Array(bufferLength);
+                        
+                        function updateVolumeBars() {
+                            if (!isListening) return;
+                            
+                            analyser.getByteFrequencyData(dataArray);
+                            
+                            // Get average volume
+                            let sum = 0;
+                            for (let i = 0; i < bufferLength; i++) {
+                                sum += dataArray[i];
+                            }
+                            const average = sum / bufferLength;
+                            
+                            // Update volume bars
+                            volumeBars.forEach((bar, index) => {
+                                // Create a wave-like effect
+                                const scaleFactor = Math.sin((Date.now() / 200) + index) * 0.3 + 0.7;
+                                const height = Math.max(5, (average / 255) * 30 * scaleFactor);
+                                bar.style.height = `${height}px`;
+                            });
+                            
+                            requestAnimationFrame(updateVolumeBars);
+                        }
+                        
+                        updateVolumeBars();
+                    })
+                    .catch(function(err) {
+                        console.error('Microphone access error:', err);
+                    });
+            }
+        } catch (e) {
+            console.error('Audio context setup error:', e);
+        }
+    }
+    
+    // Send message to server
+    function sendMessage(message) {
+        fetch('/chatbot/process', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                message: message,
+                language: currentLanguage,
+                session_id: sessionId
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                console.error('Error:', data.error);
+                addSystemMessageToUI('An error occurred. Please try again.');
+            } else {
+                // Add bot response to UI
+                addMessageToUI(data.bot_response, false);
+                
+                // Auto-play response if enabled
+                if (autoplaySwitch.checked) {
+                    playBotResponse(data.bot_response);
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            addSystemMessageToUI('Failed to communicate with the server. Please check your connection.');
+        });
+    }
+    
+    // Play bot response using TTS
+    function playBotResponse(text) {
+        fetch('/chatbot/text-to-speech', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                text: text,
+                language: currentLanguage
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                console.error('TTS Error:', data.error);
+                return;
+            }
+            
+            // Play audio
+            const audioSrc = 'data:audio/mp3;base64,' + data.audio_data;
+            ttsAudio.src = audioSrc;
+            
+            ttsAudio.onended = function() {
+                // If continuous mode is on, restart listening after audio finishes
+                if (continuousModeSwitch.checked && !isListening) {
+                    setTimeout(() => {
+                        startListening();
+                    }, 500);
+                }
+            };
+            
+            ttsAudio.play().catch(e => {
+                console.error('Audio playback error:', e);
+            });
+        })
+        .catch(error => {
+            console.error('Error calling TTS API:', error);
+        });
+    }
+    
+    // Add message to UI
+    function addMessageToUI(message, isUser) {
+        const now = new Date();
+        const timeString = now.getHours().toString().padStart(2, '0') + ':' + 
+                          now.getMinutes().toString().padStart(2, '0');
+        
+        // Create message element
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `chat-message ${isUser ? 'user-message' : 'bot-message'} mb-3`;
+        
+        // Set message HTML
+        messageDiv.innerHTML = `
+            <div class="d-flex">
+                <div class="chat-avatar me-2">
+                    <i class="fas fa-${isUser ? 'user' : 'robot'} fa-2x"></i>
+                </div>
+                <div class="chat-content">
+                    <div class="chat-header d-flex justify-content-between">
+                        <span class="fw-bold">${isUser ? 'You' : 'CodeNova'}</span>
+                        <span class="text-muted small">${timeString}</span>
+                    </div>
+                    <div class="chat-bubble p-3 rounded">
+                        ${message}
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // Add to chat container
+        chatMessages.appendChild(messageDiv);
+        
+        // Scroll to bottom
+        scrollToBottom();
+        
+        // Remove welcome message if present
+        const welcomeMessage = document.querySelector('.welcome-message');
+        if (welcomeMessage) {
+            welcomeMessage.remove();
+        }
+    }
+    
+    // Add system message to UI (for errors, notifications)
+    function addSystemMessageToUI(message) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = 'alert alert-warning';
+        messageDiv.textContent = message;
+        chatMessages.appendChild(messageDiv);
+        scrollToBottom();
+    }
+    
+    // Language selection
+    languageDropdownItems.forEach(item => {
+        item.addEventListener('click', function(e) {
+            e.preventDefault();
+            const newLang = this.getAttribute('data-lang');
+            
+            // Update UI
+            document.querySelector(`#languageDropdown`).textContent = newLang;
+            
+            // Remove active class from all items
+            languageDropdownItems.forEach(i => i.classList.remove('active'));
+            
+            // Add active class to selected item
+            this.classList.add('active');
+            
+            // Update current language
+            currentLanguage = newLang;
+            
+            // Update language for STT if available
+            if (recognition) {
+                recognition.lang = newLang;
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

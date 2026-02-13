@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - CodeNova{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4"><i class="fas fa-tachometer-alt me-2"></i>User Dashboard</h1>
+    
+    <div class="row">
+        <!-- Stats Cards -->
+        <div class="col-md-4 mb-4">
+            <div class="card bg-primary text-white neon-border rounded h-100">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-comments me-2"></i>Chat Sessions</h5>
+                    <h2 class="display-4">{{ chat_count }}</h2>
+                </div>
+                <div class="card-footer d-flex align-items-center justify-content-between">
+                    <a class="small text-white stretched-link" href="{{ url_for('chatbot.chat_history') }}">View Details</a>
+                    <div class="small text-white"><i class="fas fa-angle-right"></i></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card bg-success text-white neon-border rounded h-100">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-envelope me-2"></i>Total Messages</h5>
+                    <h2 class="display-4">{{ message_count }}</h2>
+                </div>
+                <div class="card-footer d-flex align-items-center justify-content-between">
+                    <a class="small text-white stretched-link" href="{{ url_for('chatbot.chat_history') }}">View Details</a>
+                    <div class="small text-white"><i class="fas fa-angle-right"></i></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card bg-info text-white neon-border rounded h-100">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-language me-2"></i>Most Used Language</h5>
+                    <h2 class="display-4">{{ most_used_language }}</h2>
+                </div>
+            </div>
+        </div>
+\
+    </div>
+    
+    <!-- Recent Chat Sessions -->
+    <div class="card neon-border rounded mb-4">
+        <div class="card-header">
+            <i class="fas fa-comments me-1"></i>
+            Recent Chat Sessions
+        </div>
+        <div class="card-body">
+            {% if recent_chats %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Language</th>
+                                <th>Messages</th>
+                                <th>Last Updated</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for chat in recent_chats %}
+                            <tr>
+                                <td>{{ chat.title }}</td>
+                                <td><span class="badge bg-primary">{{ chat.language }}</span></td>
+                                <td>{{ chat.messages|length }}</td>
+                                <td>{{ chat.last_updated.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td>
+                                    <a href="{{ url_for('chatbot.view_session', session_id=chat.id) }}" class="btn btn-sm btn-outline-primary" title="Continue Chat">
+                                        <i class="fas fa-comments"></i>
+                                    </a>
+                                    <form action="{{ url_for('chatbot.delete_session', session_id=chat.id) }}" method="POST"
+                                          class="d-inline"
+                                          onsubmit="return confirm('Are you sure you want to delete this chat session?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Chat">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-comment-slash fa-4x mb-3 text-muted"></i>
+                    <h4>No Chat Sessions Yet</h4>
+                    <p class="mb-4">Start a conversation with CodeNova to see your chat history.</p>
+                    <form action="{{ url_for('chatbot.new_session') }}" method="POST">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Start a New Chat
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+        <div class="card-footer d-flex justify-content-between">
+            <a href="{{ url_for('chatbot.chat_history') }}" class="btn btn-primary">
+                <i class="fas fa-history me-1"></i> View All Chats
+            </a>
+            <form action="{{ url_for('chatbot.new_session') }}" method="POST">
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-plus me-1"></i> New Chat
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="card neon-border rounded">
+        <div class="card-header">
+            <i class="fas fa-bolt me-1"></i>
+            Quick Actions
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <a href="{{ url_for('chatbot.chat_interface') }}" class="btn btn-lg btn-outline-primary w-100 h-100 d-flex flex-column justify-content-center align-items-center p-4">
+                        <i class="fas fa-comments fa-2x mb-2"></i>
+                        <span>Chat Interface</span>
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="{{ url_for('chatbot.voice_chat') }}" class="btn btn-lg btn-outline-success w-100 h-100 d-flex flex-column justify-content-center align-items-center p-4">
+                        <i class="fas fa-microphone fa-2x mb-2"></i>
+                        <span>Voice Chat</span>
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="{{ url_for('chatbot.translator') }}" class="btn btn-lg btn-outline-info w-100 h-100 d-flex flex-column justify-content-center align-items-center p-4">
+                        <i class="fas fa-language fa-2x mb-2"></i>
+                        <span>Translator</span>
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="{{ url_for('user.settings') }}" class="btn btn-lg btn-outline-secondary w-100 h-100 d-flex flex-column justify-content-center align-items-center p-4">
+                        <i class="fas fa-cog fa-2x mb-2"></i>
+                        <span>Settings</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

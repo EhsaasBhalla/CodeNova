@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to CodeNova</title>
+    <link rel="stylesheet" href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css">
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            background: linear-gradient(45deg, #73068e, #05597a, #700d23, #0a308a);
+            background-size: 400% 400%;
+            animation: gradientAnimation 10s ease infinite;
+        }
+
+        @keyframes gradientAnimation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .center-content {
+            text-align: center;
+            padding: 2rem;
+            background-color: rgba(0, 0, 0, 0.8); 
+            border: 2px solid #0d6efd; 
+            border-radius: 15px;
+            box-shadow: 0 0 10px #0d6efd, 0 0 20px #ff007f;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        h1 {
+            font-family: 'Press Start 2P', cursive; 
+            font-size: 2.5rem;
+            color: white;
+            text-shadow: 0 0 5px #0d6efd, 0 0 10px #0d6efd, 0 0 20px #0d6efd;
+            transition: text-shadow 0.3s ease;
+        }
+
+        h1:hover {
+            text-shadow: 0 0 5px #ff007f, 0 0 10px #ff007f, 0 0 20px #ff007f;
+        }
+
+        .logo {
+            width: 150px;
+            height: 150px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .logo:hover {
+            transform: scale(1.1);
+        }
+
+        .run-gif {
+            display: none;
+            width: 150px;
+            height: 150px;
+        }
+
+        /* Progress bar container */
+        .progress-container {
+            display: none;
+            margin-top: 20px;
+            width: 80%;
+            margin-left: auto;
+            margin-right: auto;
+            border: 2px solid #0d6efd;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        /* Progress bar styling */
+        .progress-bar {
+            width: 0%;
+            height: 10px;
+            background-color: #0d6efd;
+            transition: width 0.2s ease;
+        }
+
+        .progress-bar:hover {
+            background-color: #ff007f;
+        }
+    </style>
+</head>
+<body>
+    <div class="center-content">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="CodeNova Logo" class="logo" id="logo">
+        <h1 id="welcomeText">Welcome to CodeNova</h1>
+        <img src="{{ url_for('static', filename='images/run.gif') }}" alt="Loading" class="run-gif" id="runGif">
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+    </div>
+
+    <script>
+        const logo = document.getElementById('logo');
+        const runGif = document.getElementById('runGif');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressBar = document.getElementById('progressBar');
+        const welcomeText = document.getElementById('welcomeText');
+
+        logo.addEventListener('click', () => {
+            logo.style.display = 'none';
+            welcomeText.style.display = 'none';
+            runGif.style.display = 'block';
+            progressContainer.style.display = 'block';
+
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 3.25; 
+                progressBar.style.width = progress + '%';
+
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    window.location.href = "{{ url_for('auth.login') }}";
+                }
+            }, 100);
+        });
+    </script>
+</body>
+</html>
